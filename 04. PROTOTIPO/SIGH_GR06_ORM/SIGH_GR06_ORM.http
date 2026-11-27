@@ -1,0 +1,13 @@
+@SIGH_GR06_ORM_HostAddress = http://localhost:5055
+
+### Pantalla inicial de login
+GET {{SIGH_GR06_ORM_HostAddress}}/
+Accept: text/html
+
+### Sin sesión, Home redirige al login
+GET {{SIGH_GR06_ORM_HostAddress}}/Home/Index
+Accept: text/html
+
+### Comprobación de conectividad ORM
+GET {{SIGH_GR06_ORM_HostAddress}}/api/TestOrm/status
+Accept: application/json

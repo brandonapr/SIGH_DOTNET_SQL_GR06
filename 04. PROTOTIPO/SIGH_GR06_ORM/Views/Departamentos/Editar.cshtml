@@ -1,0 +1,39 @@
+@model PedepDepar
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#132f3b" />
+    <title>Editar departamento | Monster Salud · SIGH_GR06</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/departamentos.css" asp-append-version="true" />
+    <script src="~/js/departamentos.js" asp-append-version="true" defer></script>
+</head>
+<body class="welcome-page dept-page">
+    <a class="skip-link" href="#contenido">Ir al contenido principal</a>
+    <header class="app-header"><div class="app-header-inner"><div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M12 5h8v7h7v8h-7v7h-8v-7H5v-8h7V5Z" fill="currentColor" /></svg></span><span class="brand-name">Monster Salud<span>Hospital General · SIGH_GR06</span></span></div><form asp-controller="Login" asp-action="Salir" method="post" asp-antiforgery="true"><button class="button button-logout" type="submit"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 4H5v16h4m6-4 4-4-4-4m-6 4h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg><span>Cerrar sesión</span></button></form></div></header>
+    <main id="contenido" class="dept-main">
+        <nav class="dept-breadcrumb" aria-label="Ubicación"><a asp-controller="Home" asp-action="Index">Inicio</a><span aria-hidden="true">/</span><a asp-controller="Departamentos" asp-action="Index">Departamentos</a><span aria-hidden="true">/</span><span aria-current="page">Editar</span></nav>
+        <div class="dept-page-heading"><div><span class="eyebrow dept-eyebrow">PERSONAL · CATÁLOGO</span><h1>Editar departamento</h1><p>Actualice la descripción del área. El código del departamento se conserva.</p></div></div>
+        <div class="dept-form-layout">
+            <section class="dept-form-card" aria-labelledby="formulario-heading"><div class="dept-form-heading"><h2 id="formulario-heading">Información del departamento</h2><p>Revise los datos antes de guardar sus cambios.</p></div>
+                <form asp-controller="Departamentos" asp-action="Editar" method="post" asp-antiforgery="true" class="dept-form" data-dept-form>
+                    <input type="hidden" name="version" value="@(ViewData["Version"] as string)" />
+                    <div asp-validation-summary="ModelOnly" class="dept-validation-summary" role="alert"></div>
+                    @if (ViewBag.DescripcionActual is string descripcionActual)
+                    {
+                        <div class="dept-concurrency" role="status"><span>Descripción actual en el catálogo</span><p>@descripcionActual</p><small>Su propuesta se conserva en el formulario. Revísela antes de volver a actualizar.</small></div>
+                    }
+                    <div class="dept-field"><label asp-for="PedepCodigo">Código del departamento</label><div class="dept-readonly-wrap"><input asp-for="PedepCodigo" type="text" required maxlength="3" readonly class="dept-code-input" aria-describedby="codigo-ayuda codigo-error" /><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.6" /><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></div><p id="codigo-ayuda" class="dept-field-hint">Identificador de solo lectura.</p><span id="codigo-error" asp-validation-for="PedepCodigo" class="dept-field-error"></span></div>
+                    <div class="dept-field"><label asp-for="PedepDescri">Descripción del departamento <span aria-hidden="true">*</span></label><input asp-for="PedepDescri" type="text" required maxlength="50" autocomplete="off" aria-describedby="descripcion-ayuda descripcion-error" /><p id="descripcion-ayuda" class="dept-field-hint">Nombre del área hospitalaria. Máximo 50 caracteres.</p><span id="descripcion-error" asp-validation-for="PedepDescri" class="dept-field-error"></span></div>
+                    <div class="dept-form-actions"><a class="button dept-button-secondary" asp-controller="Departamentos" asp-action="Index">Cancelar</a><button class="button button-primary" type="submit" data-dept-submit><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg><span data-dept-submit-label>Actualizar</span></button></div>
+                </form>
+            </section>
+            <aside class="dept-form-aside"><span class="dept-aside-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 28V6h18v22M3 28h26M12 28v-7h8v7M12 11h2m4 0h2m-8 5h2m4 0h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span><h2>Un catálogo consistente</h2><p>Utilice una descripción clara que permita identificar el área hospitalaria.</p><p>Al actualizar, se conserva el código y la relación del departamento con el personal asociado.</p><span class="dept-aside-label">Hospital General Monster Salud</span></aside>
+        </div>
+    </main>
+    <footer class="institutional-footer"><p>Universidad de las Fuerzas Armadas ESPE<span class="footer-separator">·</span>Departamento de Ciencias de la Computación</p><p>Desarrollo Web Avanzado <span>·</span> NRC 36879 <span>·</span> PAO 202651 <span>·</span> GR06</p></footer>
+</body>
+</html>

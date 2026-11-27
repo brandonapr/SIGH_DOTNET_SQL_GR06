@@ -1,0 +1,81 @@
+@model PecarCargo
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Nuevo cargo | Monster Salud · SIGH_GR06</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/departamentos.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cargos.css" asp-append-version="true" />
+    <script src="~/js/departamentos.js" asp-append-version="true" defer></script>
+</head>
+<body class="welcome-page dept-page cargos-page">
+    <a class="skip-link" href="#contenido">Ir al contenido principal</a>
+    <header class="app-header">
+        <div class="app-header-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none"><path d="M12 5h8v7h7v8h-7v7h-8v-7H5v-8h7V5Z" fill="currentColor" /></svg>
+                </span>
+                <span class="brand-name">Monster Salud<span>Hospital General · SIGH_GR06</span></span>
+            </div>
+            <form asp-controller="Login" asp-action="Salir" method="post" asp-antiforgery="true">
+                <button class="button button-logout" type="submit">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 4H5v16h4m6-4 4-4-4-4m-6 4h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    Cerrar sesión
+                </button>
+            </form>
+        </div>
+    </header>
+    <main id="contenido" class="dept-main">
+        <nav class="dept-breadcrumb" aria-label="Ubicación">
+            <a asp-controller="Home" asp-action="Index">Inicio</a>
+            <span aria-hidden="true">/</span>
+            <a asp-controller="Cargos" asp-action="Index">Cargos</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Nuevo</span>
+        </nav>
+        <div class="dept-page-heading"><h1 id="cargo-heading">Nuevo cargo</h1></div>
+        <section class="dept-form-card cargo-form-card" aria-labelledby="cargo-heading">
+            <form asp-controller="Cargos" asp-action="Crear" method="post" asp-antiforgery="true" class="dept-form" data-dept-form>
+                <div asp-validation-summary="ModelOnly" class="dept-validation-summary" role="alert"></div>
+                <div class="dept-field">
+                    <label asp-for="PedepCodigo">Departamento asignado <span aria-hidden="true">*</span></label>
+                    <select asp-for="PedepCodigo" asp-items="ViewBag.Departamentos" required aria-describedby="departamento-error">
+                        <option value="">Seleccione un departamento</option>
+                    </select>
+                    <span id="departamento-error" asp-validation-for="PedepCodigo" class="dept-field-error"></span>
+                </div>
+                <div class="dept-field">
+                    <label asp-for="PecarCodigo">Código del cargo <span aria-hidden="true">*</span></label>
+                    <input asp-for="PecarCodigo" type="text" required maxlength="3" autocomplete="off" autocapitalize="characters"
+                           spellcheck="false" placeholder="Ej. C01" class="dept-code-input" aria-describedby="codigo-ayuda codigo-error" />
+                    <p id="codigo-ayuda" class="dept-field-hint">Máximo 3 caracteres. El código debe ser único dentro del departamento.</p>
+                    <span id="codigo-error" asp-validation-for="PecarCodigo" class="dept-field-error"></span>
+                </div>
+                <div class="dept-field">
+                    <label asp-for="PecarDescri">Descripción del cargo <span aria-hidden="true">*</span></label>
+                    <input asp-for="PecarDescri" type="text" required maxlength="50" autocomplete="off"
+                           aria-describedby="descripcion-ayuda descripcion-error" />
+                    <p id="descripcion-ayuda" class="dept-field-hint">Máximo 50 caracteres.</p>
+                    <span id="descripcion-error" asp-validation-for="PecarDescri" class="dept-field-error"></span>
+                </div>
+                <div class="dept-form-actions">
+                    <a class="button dept-button-secondary" asp-controller="Cargos" asp-action="Index">Cancelar</a>
+                    <button class="button button-primary" type="submit" data-dept-submit>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                        <span data-dept-submit-label>Guardar Cargo</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+    <footer class="institutional-footer">
+        <p>Universidad de las Fuerzas Armadas ESPE<span class="footer-separator">·</span>Departamento de Ciencias de la Computación</p>
+        <p>Desarrollo Web Avanzado <span>·</span> NRC 36879 <span>·</span> PAO 202651 <span>·</span> GR06</p>
+    </footer>
+</body>
+</html>
