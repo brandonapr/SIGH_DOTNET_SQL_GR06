@@ -1,0 +1,56 @@
+@model SIGH_DOTNET_SQL_GR06.Models.ViewModels.DepartamentoFormViewModel
+@{
+    Layout = null;
+    string tituloAccion = Model.Edicion ? "Editar" : "Nuevo";
+    string accionFormulario = Model.Edicion ? "departamentos/editar" : "departamentos/crear";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="color-scheme" content="light"><meta name="theme-color" content="#132f3b">
+ <title>@tituloAccion departamento | Monster Salud · SIGH_GR06</title>
+ <link rel="stylesheet" href="@Url.Content("~/Content/Site.css")">
+ <link rel="stylesheet" href="@Url.Content("~/Content/departamentos.css")">
+ <script src="@Url.Content("~/Scripts/departamentos.js")" defer></script>
+</head>
+<body class="welcome-page dept-page">
+ <a class="skip-link" href="#contenido">Ir al contenido principal</a>
+ @Html.Partial("_Cabecera")
+ <main id="contenido" class="dept-main">
+  <nav class="dept-breadcrumb" aria-label="Ubicación"><a href="@Url.Content("~/inicio")">Inicio</a><span aria-hidden="true">/</span><a href="@Url.Content("~/departamentos")">Departamentos</a><span aria-hidden="true">/</span><span aria-current="page">@tituloAccion</span></nav>
+  <div class="dept-page-heading"><div><span class="eyebrow dept-eyebrow">PERSONAL · CATÁLOGO</span><h1>@(Model.Edicion ? "Editar departamento" : "Nuevo departamento")</h1><p>@(Model.Edicion ? "Actualice la descripción del área. El código se conserva." : "Registre un área de Hospital General Monster Salud.")</p></div></div>
+  <div class="dept-form-layout">
+   <section class="dept-form-card" aria-labelledby="formulario-heading"><div class="dept-form-heading"><h2 id="formulario-heading">Información del departamento</h2><p>Todos los campos son obligatorios.</p></div>
+    <form action="@Url.Content("~/" + accionFormulario)" method="post" class="dept-form" data-dept-form>
+     @Html.AntiForgeryToken()
+     @if (Model.Edicion)
+     {
+         <input type="hidden" name="version" value="@Model.Version">
+     }
+     @if (!string.IsNullOrEmpty(Model.Error))
+     {
+         <div class="dept-validation-summary validation-summary-errors" role="alert"><p>@Model.Error</p></div>
+     }
+     @if (!string.IsNullOrEmpty(Model.DescripcionActual))
+     {
+         <div class="dept-concurrency" role="status"><span>Descripción actual en el catálogo</span><p>@Model.DescripcionActual</p><small>Revise la descripción antes de volver a guardar.</small></div>
+     }
+     <div class="dept-field"><label for="codigo">Código del departamento <span aria-hidden="true">*</span></label>
+      <div class="dept-readonly-wrap">
+       <input id="codigo" name="codigo" type="text" required maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ej. D04" class="dept-code-input" value="@Model.Departamento.PedepCodigo" @(Model.Edicion ? "readonly" : "")>
+      </div>
+      <p class="dept-field-hint">@(Model.Edicion ? "Identificador de solo lectura." : "De 1 a 3 letras o números. Debe ser único.")</p>
+     </div>
+     <div class="dept-field"><label for="descripcion">Descripción del departamento <span aria-hidden="true">*</span></label>
+      <input id="descripcion" name="descripcion" type="text" required maxlength="50" autocomplete="off" placeholder="Ej. CONSULTA EXTERNA" value="@Model.Departamento.PedepDescri">
+      <p class="dept-field-hint">Nombre del área hospitalaria. Máximo 50 caracteres.</p>
+     </div>
+     <div class="dept-form-actions"><a class="button dept-button-secondary" href="@Url.Content("~/departamentos")">Cancelar</a><button class="button button-primary" type="submit" data-dept-submit><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-dept-submit-label>@(Model.Edicion ? "Actualizar" : "Guardar Departamento")</span></button></div>
+    </form>
+   </section>
+   <aside class="dept-form-aside"><span class="dept-aside-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 28V6h18v22M3 28h26M12 28v-7h8v7M12 11h2m4 0h2m-8 5h2m4 0h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h2>@(Model.Edicion ? "Un catálogo consistente" : "Organización hospitalaria")</h2><p>El código identifica al departamento y la descripción permite reconocer el área.</p><p>Los datos se guardarán en mayúsculas para mantener un catálogo uniforme.</p><span class="dept-aside-label">Hospital General Monster Salud</span></aside>
+  </div>
+ </main>
+ @Html.Partial("_Pie")
+</body></html>

@@ -1,0 +1,115 @@
+@model SIGH_DOTNET_SQL_GR06.Models.ViewModels.PersonaIndexViewModel
+@{
+    Layout = null;
+    string cod = Model.Nuevo || Model.Bloqueado ? string.Empty : (Model.Persona?.PeperCodigo ?? string.Empty);
+    var navItems = new[] {
+        new { Clave = "primero", Simbolo = "⏮" },
+        new { Clave = "anterior", Simbolo = "◀" },
+        new { Clave = "siguiente", Simbolo = "▶" },
+        new { Clave = "ultimo", Simbolo = "⏭" }
+    };
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="color-scheme" content="light"><meta name="theme-color" content="#132f3b">
+ <title>Mantenimiento de Personal | Monster Salud · SIGH_GR06</title>
+ <link rel="stylesheet" href="@Url.Content("~/Content/Site.css")">
+ <link rel="stylesheet" href="@Url.Content("~/Content/departamentos.css")">
+ <link rel="stylesheet" href="@Url.Content("~/Content/personas.css")">
+ <script src="@Url.Content("~/Scripts/personas.js")" defer></script>
+</head>
+<body class="welcome-page dept-page">
+ <a class="skip-link" href="#contenido">Ir al contenido principal</a>
+ @Html.Partial("_Cabecera")
+ <main id="contenido" class="dept-main">
+  <nav class="dept-breadcrumb" aria-label="Ubicación"><a href="@Url.Content("~/inicio")">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Personal</span></nav>
+  <div class="dept-page-heading"><div><span class="eyebrow dept-eyebrow">PERSONAL · MANTENIMIENTO</span><h1>Mantenimiento de Personal</h1><p>Registre y actualice los datos del personal de Hospital General Monster Salud.</p></div><a class="button dept-button-secondary" href="@Url.Content("~/inicio")">Volver al inicio</a></div>
+  @if (!string.IsNullOrEmpty(Model.Mensaje))
+  {
+      <div class="dept-alert dept-alert-success" role="status"><p>@Model.Mensaje</p></div>
+  }
+  @if (!string.IsNullOrEmpty(Model.Error))
+  {
+      <div class="dept-alert dept-alert-error" role="alert"><p>@Model.Error</p></div>
+  }
+  @if (!Model.ErrorCarga)
+  {
+  <div class="dept-form-layout persona-layout">
+   <section class="dept-form-card" aria-labelledby="ficha-heading">
+    <div class="dept-form-heading"><h2 id="ficha-heading">Ficha del personal <span class="dept-table-id">PEPER_PERSON</span></h2><p>@(Model.Bloqueado ? "Pulse Nuevo, Listar o navegue para seleccionar una persona." : Model.Nuevo ? "Complete los datos para registrar una persona." : "Edite los datos de la persona seleccionada.")</p></div>
+    <form class="dept-form" id="frmPersona" method="post" action="@Url.Content("~/persona")">
+     @Html.AntiForgeryToken()
+     <input type="hidden" name="codigo" value="@cod">
+     <input type="hidden" name="tab" id="tab" value="@Model.Tab">
+     <fieldset class="persona-fields" @(Model.Bloqueado ? "disabled" : "")>
+      <div class="dept-field"><label for="codigoVisible">Código</label><input class="dept-code-input" id="codigoVisible" readonly value="@(Model.Nuevo ? Model.SiguienteCodigo : cod)">@if (Model.Nuevo){<p class="dept-field-hint">Código automático; se confirma al guardar.</p>}</div>
+      <div class="persona-nombres">
+       <div class="dept-field"><label for="apellidos">Apellidos <span>*</span></label><input id="apellidos" name="apellidos" required maxlength="50" value="@(Model.Persona?.PeperApelli)"></div>
+       <div class="dept-field"><label for="nombres">Nombres <span>*</span></label><input id="nombres" name="nombres" required maxlength="50" value="@(Model.Persona?.PeperNombre)"></div>
+      </div>
+     </fieldset>
+     <div class="persona-tabs" role="tablist" aria-label="Datos del personal" hidden>
+      <button type="button" role="tab" id="t-laborales" aria-controls="laborales" data-panel="laborales">Datos laborales</button>
+      <button type="button" role="tab" id="t-contacto" aria-controls="contacto" data-panel="contacto">Contacto</button>
+     </div>
+     <section class="persona-panel" id="laborales" role="tabpanel" aria-labelledby="t-laborales">
+      <h3 class="persona-panel-title">Datos laborales</h3>
+      <fieldset class="persona-fields" @(Model.Bloqueado ? "disabled" : "")>
+       <div class="dept-field"><label for="departamento">Departamento</label>
+        <select id="departamento" name="departamento"><option value="">Sin departamento asignado</option>
+         @foreach (var d in Model.Departamentos)
+         {
+             <option value="@d.PedepCodigo" @(d.PedepCodigo == Model.DepartamentoSeleccionado ? "selected" : "")>@d.PedepCodigo — @d.PedepDescri</option>
+         }
+        </select><p class="dept-field-hint">Seleccione un departamento del catálogo PEDEP_DEPAR (opcional).</p>
+       </div>
+      </fieldset>
+     </section>
+     <section class="persona-panel" id="contacto" role="tabpanel" aria-labelledby="t-contacto">
+      <h3 class="persona-panel-title">Contacto</h3>
+      <fieldset class="persona-fields" @(Model.Bloqueado ? "disabled" : "")>
+       <div class="dept-field"><label for="email">Correo electrónico <span>*</span></label><input id="email" name="email" type="email" required maxlength="100" autocomplete="email" value="@(Model.Persona?.PeperEmail)"><p class="dept-field-hint">Debe ser único para cada persona.</p></div>
+      </fieldset>
+     </section>
+     <div class="dept-form-actions persona-actions">
+      <a class="button dept-button-secondary" data-conservar-tab href="@Url.Content("~/persona?modo=nuevo&tab=" + Uri.EscapeDataString(Model.Tab))">Nuevo</a>
+      <a class="button dept-button-secondary" data-conservar-tab href="@Url.Content("~/persona?modo=listar&codigo=" + Uri.EscapeDataString(cod) + "&tab=" + Uri.EscapeDataString(Model.Tab))#listado">Listar</a>
+      <button type="submit" class="button button-primary" name="accion" value="guardar" @(Model.Bloqueado ? "disabled" : "")>@(Model.Nuevo || Model.Bloqueado ? "Guardar" : "Actualizar")</button>
+      @if (!Model.Nuevo && !Model.Bloqueado)
+      {
+          <button class="button persona-delete" type="submit" name="accion" value="eliminar" formnovalidate data-confirmar>Eliminar</button>
+      }
+     </div>
+    </form>
+   </section>
+   <aside class="dept-form-aside">
+    <span class="dept-aside-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="10" r="5" stroke="currentColor" stroke-width="1.7"/><path d="M6 28v-3a10 10 0 0 1 20 0v3H6Z" stroke="currentColor" stroke-width="1.7"/></svg></span>
+    <h2>Navegación de registros</h2><p>Consulte el primer, anterior, siguiente o último registro. La pestaña seleccionada se conserva.</p>
+    <nav class="persona-nav" aria-label="Navegación del personal">
+     @foreach (var n in navItems)
+     {
+         <a class="button dept-button-secondary" data-conservar-tab href="@Url.Content("~/persona?nav=" + n.Clave + "&codigo=" + Uri.EscapeDataString(cod) + "&tab=" + Uri.EscapeDataString(Model.Tab))" title="@n.Clave" aria-label="@n.Clave">@n.Simbolo</a>
+     }
+    </nav>
+    <p class="persona-total">Registros: <strong>@Model.Total</strong></p><span class="dept-aside-label">Hospital General Monster Salud</span>
+   </aside>
+  </div>
+  if (Model.Listar)
+  {
+   <section id="listado" class="dept-catalog persona-listado" aria-labelledby="listado-heading">
+    <div class="dept-catalog-heading"><div><h2 id="listado-heading">Personal registrado</h2><span class="dept-table-id">PEPER_PERSON</span></div><span class="dept-count">@Model.Total registros</span></div>
+    <div class="dept-table-wrap"><table class="dept-table"><thead><tr><th scope="col">Código</th><th scope="col">Apellidos</th><th scope="col">Nombres</th><th scope="col">Departamento</th><th scope="col">Correo</th><th scope="col">Acción</th></tr></thead><tbody>
+     @foreach (var p in Model.Personas)
+     {
+      <tr><th scope="row"><span class="dept-code">@p.PeperCodigo</span></th><td>@p.PeperApelli</td><td>@p.PeperNombre</td><td>@(p.PedepCodigoNavigation?.PedepDescri ?? "Sin asignar")</td><td>@p.PeperEmail</td><td><a class="dept-action dept-action-edit" data-conservar-tab href="@Url.Content("~/persona?codigo=" + Uri.EscapeDataString(p.PeperCodigo) + "&tab=" + Uri.EscapeDataString(Model.Tab))">Seleccionar</a></td></tr>
+     }
+     @if (Model.Personas.Count == 0) { <tr><td colspan="6">No hay personal registrado.</td></tr> }
+    </tbody></table></div>
+   </section>
+  }
+  }
+ </main>
+ @Html.Partial("_Pie")
+</body></html>

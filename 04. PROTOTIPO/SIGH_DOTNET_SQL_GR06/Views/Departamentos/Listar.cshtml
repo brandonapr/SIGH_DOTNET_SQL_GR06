@@ -1,0 +1,74 @@
+@model IReadOnlyList<SIGH_DOTNET_SQL_GR06.Models.Entities.PedepDepar>
+@{
+    Layout = null;
+    string mensaje = ViewBag.Mensaje as string;
+    string error = ViewBag.Error as string;
+    string errorCarga = ViewBag.ErrorCarga as string;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="color-scheme" content="light"><meta name="theme-color" content="#132f3b">
+ <title>Departamentos hospitalarios | Monster Salud · SIGH_GR06</title>
+ <link rel="stylesheet" href="@Url.Content("~/Content/Site.css")">
+ <link rel="stylesheet" href="@Url.Content("~/Content/departamentos.css")">
+ <script src="@Url.Content("~/Scripts/departamentos.js")" defer></script>
+</head>
+<body class="welcome-page dept-page">
+ <a class="skip-link" href="#contenido">Ir al contenido principal</a>
+ @Html.Partial("_Cabecera")
+ <main id="contenido" class="dept-main">
+  <nav class="dept-breadcrumb" aria-label="Ubicación"><a href="@Url.Content("~/inicio")">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Departamentos</span></nav>
+  <div class="dept-page-heading">
+   <div><span class="eyebrow dept-eyebrow">PERSONAL · CATÁLOGO</span><h1>Departamentos hospitalarios</h1><p>Administre las áreas de Hospital General Monster Salud.</p></div>
+   <div class="dept-heading-actions">
+    <a class="button dept-button-secondary" href="@Url.Content("~/inicio")">← Volver al Inicio</a>
+    <a class="button button-primary" href="@Url.Content("~/departamentos/crear")">＋ Nuevo Departamento</a>
+   </div>
+  </div>
+  @if (!string.IsNullOrEmpty(mensaje))
+  {
+      <div class="dept-alert dept-alert-success" role="status"><p>@mensaje</p></div>
+  }
+  @if (!string.IsNullOrEmpty(error))
+  {
+      <div class="dept-alert dept-alert-error" role="alert"><p>@error</p></div>
+  }
+  <section class="dept-catalog" aria-labelledby="catalogo-heading">
+   <div class="dept-catalog-heading"><div><h2 id="catalogo-heading">Catálogo de departamentos</h2><span class="dept-table-id">PEDEP_DEPAR</span></div>@if (string.IsNullOrEmpty(errorCarga)){<span class="dept-count">@Model.Count registros</span>}</div>
+   @if (!string.IsNullOrEmpty(errorCarga))
+   {
+     <div class="dept-empty dept-load-error" role="alert"><span class="dept-empty-icon" aria-hidden="true">!</span><h3>No fue posible cargar el catálogo</h3><p>@errorCarga</p><a class="button dept-button-secondary" href="@Url.Content("~/departamentos")">Volver a intentar</a></div>
+   }
+   else if (Model.Count == 0)
+   {
+     <div class="dept-empty"><span class="dept-empty-icon" aria-hidden="true">＋</span><h3>Aún no hay departamentos registrados</h3><p>Agregue el primer departamento para iniciar el catálogo de áreas hospitalarias.</p><a class="button button-primary" href="@Url.Content("~/departamentos/crear")">Crear primer departamento</a></div>
+   }
+   else
+   {
+     <div class="dept-table-wrap"><table class="dept-table">
+      <caption class="dept-sr-only">Departamentos hospitalarios registrados y acciones de mantenimiento</caption>
+      <thead><tr><th scope="col" class="dept-code-column">Código</th><th scope="col">Descripción</th><th scope="col" class="dept-actions-column">Acciones</th></tr></thead>
+      <tbody>
+       @foreach (var departamento in Model)
+       {
+        <tr><th scope="row" data-label="Código"><span class="dept-code">@departamento.PedepCodigo</span></th>
+         <td class="dept-description" data-label="Descripción">@departamento.PedepDescri</td>
+         <td data-label="Acciones"><div class="dept-row-actions">
+          <a class="dept-action dept-action-edit" href="@Url.Content("~/departamentos/editar?id=" + Uri.EscapeDataString(departamento.PedepCodigo))">✎ Editar</a>
+          <form action="@Url.Content("~/departamentos/eliminar")" method="post" data-dept-delete data-dept-code="@departamento.PedepCodigo" data-dept-description="@departamento.PedepDescri">
+           @Html.AntiForgeryToken()
+           <input type="hidden" name="id" value="@departamento.PedepCodigo">
+           <button class="dept-action dept-action-delete" type="submit">▤ Eliminar</button>
+          </form>
+         </div></td></tr>
+       }
+      </tbody>
+     </table></div>
+     <div class="dept-catalog-foot"><p>Los departamentos con personal o cargos asociados deben conservarse en el catálogo.</p></div>
+   }
+  </section>
+ </main>
+ @Html.Partial("_Pie")
+</body></html>

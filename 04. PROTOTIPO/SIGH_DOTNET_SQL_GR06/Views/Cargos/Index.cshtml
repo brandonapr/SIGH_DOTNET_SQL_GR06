@@ -1,0 +1,172 @@
+@model SIGH_DOTNET_SQL_GR06.Models.ViewModels.CargosIndexViewModel
+@{
+    Layout = null;
+    string mensaje = ViewBag.Mensaje as string;
+    string error = ViewBag.Error as string;
+    string errorCarga = ViewBag.ErrorCarga as string;
+    string errorGeneral = ViewBag.ErrorGeneral as string;
+    string errorDep = ViewBag.ErrorDep as string;
+    string errorCodigo = ViewBag.ErrorCodigo as string;
+    string errorDescri = ViewBag.ErrorDescri as string;
+    string accionForm = Model.Editando ? Url.Content("~/cargos/editar") : Url.Content("~/cargos/crear");
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Cargos hospitalarios | Monster Salud · SIGH_GR06</title>
+    <link rel="stylesheet" href="@Url.Content("~/Content/Site.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/departamentos.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/cargos.css")" />
+    <script src="@Url.Content("~/Scripts/cargos.js")" defer></script>
+</head>
+<body class="welcome-page dept-page cargos-page">
+    <a class="skip-link" href="#contenido">Ir al contenido principal</a>
+    @Html.Partial("_Cabecera")
+    <main id="contenido" class="dept-main">
+        <nav class="dept-breadcrumb" aria-label="Ubicación">
+            <a href="@Url.Content("~/inicio")">Inicio</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Cargos</span>
+        </nav>
+        <div class="dept-page-heading">
+            <h1 id="cargos-heading">Cargos hospitalarios</h1>
+            <div class="dept-heading-actions">
+                <a class="button dept-button-secondary" href="@Url.Content("~/inicio")">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m11 6-6 6 6 6M5 12h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    Volver al Inicio
+                </a>
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(mensaje))
+        {
+            <div class="dept-alert dept-alert-success" role="status"><p>@mensaje</p></div>
+        }
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="dept-alert dept-alert-error" role="alert"><p>@error</p></div>
+        }
+        @if (!string.IsNullOrEmpty(errorCarga))
+        {
+            <section class="dept-catalog" aria-labelledby="cargos-heading">
+                <div class="dept-empty" role="alert">
+                    <p>@errorCarga</p>
+                    <a class="button dept-button-secondary" href="@Url.Content("~/cargos")">Volver a intentar</a>
+                </div>
+            </section>
+        }
+        else
+        {
+            <div class="cargo-workspace">
+                <section class="dept-catalog cargo-consulta" aria-labelledby="cargo-consulta-heading">
+                    <h2 id="cargo-consulta-heading">Consultar cargos</h2>
+                    <div class="cargo-filtros">
+                        <div class="dept-field">
+                            <label for="filtro-descripcion">Descripción</label>
+                            <input id="filtro-descripcion" type="search" autocomplete="off" />
+                        </div>
+                        <div class="dept-field">
+                            <label for="filtro-codigo">Código</label>
+                            <input id="filtro-codigo" type="search" autocomplete="off" />
+                        </div>
+                        <div class="dept-field">
+                            <label for="filtro-departamento">Departamento</label>
+                            <select id="filtro-departamento">
+                                <option value="">Todos los departamentos</option>
+                                @foreach (var departamento in Model.Departamentos)
+                                {
+                                    <option value="@departamento.PedepCodigo">@departamento.PedepCodigo - @departamento.PedepDescri</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="dept-field cargo-resultados">
+                        <label for="lista-cargos">Cargos registrados</label>
+                        <select id="lista-cargos" size="9" aria-describedby="cargos-resultados">
+                            @foreach (var cargo in Model.Cargos)
+                            {
+                                bool seleccionado = Model.Editando && cargo.PedepCodigo == Model.Cargo.PedepCodigo && cargo.PecarCodigo == Model.Cargo.PecarCodigo;
+                                <option data-departamento="@cargo.PedepCodigo"
+                                        data-codigo="@cargo.PecarCodigo"
+                                        data-descripcion="@cargo.PecarDescri"
+                                        @(seleccionado ? "selected" : "")>@cargo.PecarCodigo · @cargo.PecarDescri (@cargo.PedepCodigo — @(cargo.PedepCodigoNavigation?.PedepDescri))</option>
+                            }
+                        </select>
+                        <p id="cargos-resultados" class="dept-field-hint" role="status">
+                            @(Model.Cargos.Count == 0 ? "Aún no hay cargos registrados." : $"Resultados: {Model.Cargos.Count}")
+                        </p>
+                    </div>
+                </section>
+                <section class="dept-form-card" aria-labelledby="cargo-form-heading">
+                    <div class="dept-form-heading">
+                        <h2 id="cargo-form-heading">Datos del cargo</h2>
+                    </div>
+                    <form id="cargo-form"
+                          action="@accionForm"
+                          method="post"
+                          class="dept-form"
+                          data-crear-url="@Url.Content("~/cargos/crear")"
+                          data-editar-url="@Url.Content("~/cargos/editar")">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="desdeCatalogo" value="true" />
+                        <input id="departamento-clave" type="hidden" name="PedepCodigo" value="@Model.Cargo.PedepCodigo" @(!Model.Editando ? "disabled" : "") />
+                        @if (!string.IsNullOrEmpty(errorGeneral))
+                        {
+                            <div class="dept-validation-summary validation-summary-errors" role="alert"><p>@errorGeneral</p></div>
+                        }
+                        <div class="dept-field">
+                            <label for="cargo-departamento">Departamento asignado</label>
+                            <select id="cargo-departamento" name="PedepCodigo" required @(Model.Editando ? "disabled" : "") aria-describedby="departamento-error">
+                                <option value="">Seleccione un departamento</option>
+                                @foreach (var departamento in Model.Departamentos)
+                                {
+                                    <option value="@departamento.PedepCodigo" @(departamento.PedepCodigo == Model.Cargo.PedepCodigo ? "selected" : "")>@departamento.PedepCodigo - @departamento.PedepDescri</option>
+                                }
+                            </select>
+                            @if (!string.IsNullOrEmpty(errorDep))
+                            {
+                                <span id="departamento-error" class="dept-field-error field-validation-error">@errorDep</span>
+                            }
+                        </div>
+                        <div class="dept-field">
+                            <label for="cargo-codigo">Código del cargo</label>
+                            <input id="cargo-codigo" name="PecarCodigo" value="@Model.Cargo.PecarCodigo" type="text"
+                                   required @(Model.Editando ? "readonly" : "") maxlength="3" autocomplete="off" autocapitalize="characters"
+                                   spellcheck="false" class="dept-code-input" aria-describedby="codigo-ayuda codigo-error" />
+                            <p id="codigo-ayuda" class="dept-field-hint">Hasta 3 caracteres. El código es único dentro del departamento.</p>
+                            @if (!string.IsNullOrEmpty(errorCodigo))
+                            {
+                                <span id="codigo-error" class="dept-field-error field-validation-error">@errorCodigo</span>
+                            }
+                        </div>
+                        <div class="dept-field">
+                            <label for="cargo-descripcion">Descripción del cargo</label>
+                            <input id="cargo-descripcion" name="PecarDescri" value="@Model.Cargo.PecarDescri" type="text"
+                                   required maxlength="50" autocomplete="off" aria-describedby="descripcion-error" />
+                            @if (!string.IsNullOrEmpty(errorDescri))
+                            {
+                                <span id="descripcion-error" class="dept-field-error field-validation-error">@errorDescri</span>
+                            }
+                        </div>
+                        <div class="dept-form-actions">
+                            <button id="cargo-guardar" class="button button-primary" type="submit">@(Model.Editando ? "Actualizar" : "Crear")</button>
+                            <a id="cargo-limpiar" class="button dept-button-secondary" href="@Url.Content("~/cargos")">Limpiar</a>
+                            <button id="cargo-eliminar" class="button dept-action dept-action-delete" type="submit"
+                                    form="cargo-eliminar-form" @(!Model.Editando ? "disabled" : "")>Eliminar</button>
+                        </div>
+                    </form>
+                    <form id="cargo-eliminar-form" action="@Url.Content("~/cargos/eliminar")" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="dep" value="@(Model.Editando ? Model.Cargo.PedepCodigo : "")" />
+                        <input type="hidden" name="cargo" value="@(Model.Editando ? Model.Cargo.PecarCodigo : "")" />
+                    </form>
+                </section>
+            </div>
+        }
+    </main>
+    @Html.Partial("_Pie")
+</body>
+</html>
