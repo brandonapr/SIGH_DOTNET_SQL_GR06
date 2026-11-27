@@ -2,6 +2,7 @@ using System.Data.Common;
 using Ec.Edu.Monster.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SIGH_GR06_ORM.Services;
 
 namespace SIGH_GR06_ORM.Controllers;
 
@@ -82,8 +83,7 @@ public sealed class LoginController : Controller
                 return LoginError(model, "La cuenta no está habilitada para iniciar sesión. Comuníquese con el administrador.");
             }
 
-            // El taller utiliza contraseñas heredadas en texto plano; no se altera la clave ingresada.
-            if (!string.Equals(usuario.XeusuPasswo, model.Clave, StringComparison.Ordinal))
+            if (!CredencialesUsuario.Verificar(usuario, model.Clave))
             {
                 // Cada SET usa el contador original en una única actualización SQL atómica.
                 await _context.XeusuUsuars
